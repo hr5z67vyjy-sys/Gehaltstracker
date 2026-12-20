@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gehaltstracker">
+<link rel="manifest" href="manifest.json">
+<title>Mein Gehaltstracker</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#151f30;--muted:#91a0b7;--text:#f4f7fb;--green:#57d69a;--blue:#70a7ff;--line:#263449}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#111d30,#080e18 55%);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom))}
+main{max-width:620px;margin:auto}.top{padding:22px 4px 12px}.eyebrow{color:var(--green);font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}.top h1{font-size:29px;margin:6px 0}.sub{color:var(--muted);font-size:14px}
+.panel{background:rgba(21,31,48,.94);border:1px solid var(--line);border-radius:20px;padding:17px;margin:13px 0;box-shadow:0 12px 30px #0002}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#0d1726;border-radius:14px;padding:13px}.stat small{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}.stat strong{font-size:19px}
+.goalrow{display:flex;align-items:center;gap:20px}.ring{width:142px;height:142px;flex:none;position:relative}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:11}.track{stroke:#29384d}.progress{stroke:var(--green);stroke-linecap:round;transition:stroke-dashoffset .35s}.ringcenter{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.ringcenter b{font-size:24px}.ringcenter span{font-size:11px;color:var(--muted)}.goalinfo{min-width:0}.goalinfo h2{font-size:17px;margin:0 0 7px}.goalinfo p{font-size:13px;color:var(--muted);line-height:1.45;margin:5px 0}.goalinfo strong{color:var(--green)}
+h2.section{font-size:18px;margin:2px 0 14px}.fieldrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field label{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}.field input,.monthselect,button{font:inherit}.field input,.monthselect{width:100%;border:1px solid #34445c;background:#0b1524;color:var(--text);border-radius:12px;padding:13px;font-size:16px;min-width:0}.actions{display:flex;gap:9px;margin-top:12px}.primary, .secondary{border:0;border-radius:12px;padding:13px 15px;font-weight:700}.primary{background:var(--green);color:#082116;flex:1}.secondary{background:#26364d;color:var(--text)}.monthhead{display:flex;gap:10px;align-items:center}.monthhead select{flex:1}.monthtotal{font-size:13px;color:var(--muted);margin-top:10px}.monthtotal b{color:var(--text);font-size:18px}.yearline{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}.yearline:last-child{border:0}.muted{color:var(--muted)}.bar{height:8px;background:#29384d;border-radius:20px;overflow:hidden;margin-top:7px}.bar i{display:block;height:100%;background:var(--blue);border-radius:20px}.footer{color:#718098;font-size:11px;text-align:center;padding:15px 4px 8px;line-height:1.5}.toast{color:var(--green);font-size:13px;min-height:18px;margin-top:8px}
+</style>
+</head>
+<body><main>
+<header class="top"><div class="eyebrow">Dein persönlicher Überblick</div><h1>Gehalts-Tracker</h1><div class="sub">Gehalt & Trinkgeld · seit Januar 2025</div></header>
+<section class="panel">
+ <div class="goalrow">
+  <div class="ring"><svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="50"/><circle class="progress" id="ring" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"/></svg><div class="ringcenter"><b id="percent">0%</b><span>von 10.000 €</span></div></div>
+  <div class="goalinfo"><h2>Dein 10.000-€-Ziel</h2><p>Du hast bereits<br><strong id="goalcurrent">0,00 €</strong> erreicht.</p><p>Noch <strong id="remaining">10.000,00 €</strong> bis zum Ziel.</p></div>
+ </div>
+ <div class="bar"><i id="goalbar" style="width:0%"></i></div>
+</section>
+<section class="panel"><h2 class="section">Gesamtübersicht</h2><div class="stats">
+ <div class="stat"><small>Gesamt verdient</small><strong id="total">0,00 €</strong></div>
+ <div class="stat"><small>Durchschnitt / Monat*</small><strong id="average">0,00 €</strong></div>
+ <div class="stat"><small>Gehalt gesamt</small><strong id="salaryTotal">0,00 €</strong></div>
+ <div class="stat"><small>Trinkgeld gesamt</small><strong id="tipTotal">0,00 €</strong></div>
+</div><div class="sub" style="margin-top:10px">*Durchschnitt über Monate mit Einträgen.</div>
+<div class="actions"><button class="secondary" id="export">Daten sichern</button><button class="secondary" id="importBtn">Sicherung laden</button><input id="importFile" type="file" accept="application/json,.json" hidden></div>
+<div class="sub">Nutze „Daten sichern“, bevor du die App auf eine neue Webadresse umziehst.</div></section>
+<section class="panel"><h2 class="section">Monat eintragen</h2>
+ <div class="monthhead"><select class="monthselect" id="month"></select></div>
+ <div class="fieldrow" style="margin-top:13px">
+  <div class="field"><label for="salary">Gehalt (€)</label><input id="salary" type="number" inputmode="decimal" min="0" step="0.01" placeholder="z. B. 850"></div>
+  <div class="field"><label for="tip">Trinkgeld (€)</label><input id="tip" type="number" inputmode="decimal" min="0" step="0.01" placeholder="z. B. 45"></div>
+ </div>
+ <div class="monthtotal">Monatssumme: <b id="monthtotal">0,00 €</b></div>
+ <div class="actions"><button class="primary" id="save">Eintrag speichern</button><button class="secondary" id="clear">Leeren</button></div><div class="toast" id="toast"></div>
+</section>
+<section class="panel"><h2 class="section">Jahresübersicht</h2><div id="years"></div></section>
+<section class="panel"><h2 class="section">Monatsverlauf</h2><div id="history" class="muted" style="font-size:13px">Noch keine Einträge.</div></section>
+<div class="footer">Deine Einträge werden lokal auf diesem Gerät gespeichert. Exportiere regelmäßig eine Sicherung, damit deine Daten nicht verloren gehen.</div>
+</main>
+<script>
+const names=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const fmt=n=>Number(n||0).toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+const key=(y,m)=>`${y}-${String(m+1).padStart(2,'0')}`;
+let data={};
+try{data=JSON.parse(localStorage.getItem('gehaltstracker-data')||'{}')}catch(e){data={}}
+const month=document.getElementById('month'), salary=document.getElementById('salary'),tip=document.getElementById('tip');
+const now=new Date();let selected=key(Math.max(2025,now.getFullYear()),now.getMonth());
+function makeOptions(){let end=Math.max(2026,now.getFullYear());for(let y=2025;y<=end+1;y++)for(let m=0;m<12;m++){let o=document.createElement('option');o.value=key(y,m);o.textContent=`${names[m]} ${y}`;month.append(o)}month.value=selected}
+function readFields(){let v=data[selected]||{};salary.value=v.salary??'';tip.value=v.tip??'';updateMonthTotal()}
+function save(){let s=Math.max(0,Number(salary.value)||0),t=Math.max(0,Number(tip.value)||0);if(s===0&&t===0){delete data[selected]}else{data[selected]={salary:s,tip:t}}localStorage.setItem('gehaltstracker-data',JSON.stringify(data));document.getElementById('toast').textContent='Gespeichert ✓';render()}
+function updateMonthTotal(){document.getElementById('monthtotal').textContent=fmt((Number(salary.value)||0)+(Number(tip.value)||0))}
+function totals(){let entries=Object.entries(data),s=0,t=0;entries.forEach(([k,v])=>{s+=Number(v.salary)||0;t+=Number(v.tip)||0});return{s,t,total:s+t,count:entries.length}}
+function render(){let a=totals(),pct=Math.min(100,a.total/10000*100),circ=314.16;document.getElementById('total').textContent=fmt(a.total);document.getElementById('salaryTotal').textContent=fmt(a.s);document.getElementById('tipTotal').textContent=fmt(a.t);document.getElementById('average').textContent=fmt(a.count?a.total/a.count:0);document.getElementById('percent').textContent=Math.round(pct)+'%';document.getElementById('ring').style.strokeDashoffset=String(circ*(1-pct/100));document.getElementById('goalcurrent').textContent=fmt(a.total);document.getElementById('remaining').textContent=fmt(Math.max(0,10000-a.total));document.getElementById('goalbar').style.width=pct+'%';
+ let years={};Object.entries(data).forEach(([k,v])=>{let y=k.slice(0,4);years[y]??={s:0,t:0};years[y].s+=Number(v.salary)||0;years[y].t+=Number(v.tip)||0});
+ let ys=Object.keys(years).sort();document.getElementById('years').innerHTML=ys.length?ys.map(y=>`<div class="yearline"><span>${y}<br><span class="muted">Gehalt ${fmt(years[y].s)} · Trinkgeld ${fmt(years[y].t)}</span></span><b>${fmt(years[y].s+years[y].t)}</b></div>`).join(''):'<span class="muted">Noch keine Jahresdaten.</span>';
+ let hist=Object.entries(data).sort((a,b)=>a[0].localeCompare(b[0]));document.getElementById('history').innerHTML=hist.length?hist.slice().reverse().map(([k,v])=>{let [y,m]=k.split('-');return `<div class="yearline"><span>${names[Number(m)-1]} ${y}<br><span class="muted">Gehalt ${fmt(v.salary)} · Trinkgeld ${fmt(v.tip)}</span></span><b>${fmt((Number(v.salary)||0)+(Number(v.tip)||0))}</b></div>`}).join(''):'Noch keine Einträge.'}
+month.addEventListener('change',()=>{selected=month.value;document.getElementById('toast').textContent='';readFields()});salary.addEventListener('input',updateMonthTotal);tip.addEventListener('input',updateMonthTotal);document.getElementById('save').addEventListener('click',save);document.getElementById('clear').addEventListener('click',()=>{salary.value='';tip.value='';updateMonthTotal();document.getElementById('toast').textContent='Felder geleert – zum Löschen eines gespeicherten Monats leer speichern.'});
+document.getElementById('export').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='gehaltstracker-sicherung.json';a.click();URL.revokeObjectURL(url);document.getElementById('toast').textContent='Sicherung heruntergeladen ✓'});
+document.getElementById('importBtn').addEventListener('click',()=>document.getElementById('importFile').click());
+document.getElementById('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());if(!obj||typeof obj!=='object'||Array.isArray(obj))throw Error();for(const [k,v] of Object.entries(obj)){if(!/^\\d{4}-\\d{2}$/.test(k)||!v||typeof v!=='object')throw Error();}data={...data,...obj};localStorage.setItem('gehaltstracker-data',JSON.stringify(data));document.getElementById('toast').textContent='Sicherung geladen ✓';render();readFields()}catch(err){document.getElementById('toast').textContent='Datei konnte nicht gelesen werden.'}e.target.value=''});
+makeOptions();readFields();render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
